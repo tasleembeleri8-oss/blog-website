@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Category Posts</h2>
+
+{% for post in posts %}
+    <h3><a href="/post/{{ post.id }}">{{ post.title }}</a></h3>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Create Blog Post</h2>
+
+<form method="POST">
+
+<label>Title:</label><br>
+<input type="text" name="title" required><br><br>
+
+<label>Author:</label><br>
+<input type="text" name="author" required><br><br>
+
+<label>Category:</label><br>
+<select name="category" required>
+    <option value="">-- Select Category --</option>
+    {% for cat in categories %}
+        <option value="{{ cat.id }}">{{ cat.name }}</option>
+    {% endfor %}
+</select>
+<br><br>
+
+<label>Content:</label><br>
+<textarea name="content" rows="10" cols="50" required></textarea><br><br>
+
+<button type="submit">Publish Post</button>
+
+</form>
+
+{% endblock %}
