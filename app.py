@@ -1,7 +1,8 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from models import db, Post, Category
 
 app = Flask(__name__)
+app.secret_key="mysecret123"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///blog.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -23,6 +24,8 @@ def view_post(id):
 # ---------- CREATE POST ----------
 @app.route('/create', methods=['GET', 'POST'])
 def create_post():
+    if not session.get('admin'):
+        return redirect(url_for('login'))
     categories = Category.query.all()
 
     if request.method == 'POST':
@@ -41,6 +44,8 @@ def create_post():
 # ---------- DELETE POST ----------
 @app.route('/delete/<int:id>')
 def delete_post(id):
+    if not session.get('admin'):
+        return redirect(url_for('login'))
     post = Post.query.get(id)
     db.session.delete(post)
     db.session.commit()
@@ -48,6 +53,8 @@ def delete_post(id):
 
 @app.route('/edit/<int:id>', methods=['GET', 'POST'])
 def edit_post(id):
+    if not session.get('admin'):
+        return redirect(url_for('login'))
     post = Post.query.get_or_404(id)
     categories = Category.query.all()
 
@@ -78,6 +85,24 @@ def category(id):
 # ---------- CREATE DATABASE ----------
 with app.app_context():
     db.create_all()
+# -------- ADMIN LOGIN --------
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+
+        if username == "admin" and password == "1234":
+            session['admin'] = True
+            return redirect(url_for('index'))
+        else:
+            return "Invalid Login"
+
+    return render_template('login.html')
+@app.route('/logout')
+def logout():
+    session.pop('admin', None)
+    return redirect(url_for('index'))
 
 if __name__ == '__main__':
     app.run(debug=True)
